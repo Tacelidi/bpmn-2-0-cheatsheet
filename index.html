@@ -1,0 +1,1353 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Интерактивная шпаргалка BPMN 2.0 по четырём учебным работам: фигуры, маркеры, примеры и поиск.">
+<meta name="theme-color" content="#f8f8f8">
+<link rel="icon" href="data:,">
+<title>BPMN 2.0 — шпаргалка к защите учебных работ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p-paper:#f8f8f8;--p-white:#fff;--p-ink:#2f3237;--p-muted:#62666d;--p-line:#d9dce0;--p-soft:#eff1f3;--p-container:#e9ecef;--p-accent:#2052bb;--p-accent-dark:#17428f;--p-accent-soft:#edf2fc;
+  --surface-page:var(--p-paper);--surface-card:var(--p-white);--text-main:var(--p-ink);--text-secondary:var(--p-muted);--border-default:var(--p-line);--work-accent:var(--p-accent);--work-bg:var(--p-accent-soft);
+  --font-sans:'Manrope','Segoe UI',sans-serif;--font-mono:'IBM Plex Mono','Courier New',monospace;--radius-card:12px;--shadow-focus:0 0 0 3px #2f323726;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:180px}
+body{margin:0;background:var(--surface-page);color:var(--text-main);font-family:var(--font-sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input{font:inherit}
+button,a,summary{-webkit-tap-highlight-color:transparent}
+button,summary{cursor:pointer}
+a{color:inherit;text-decoration:none}
+[hidden]{display:none!important}
+::selection{background:#2f3237;color:#fff}
+:focus-visible{outline:2px solid var(--p-ink);outline-offset:4px;box-shadow:var(--shadow-focus)}
+.svg-defs{position:absolute;width:0;height:0;overflow:hidden}
+.skip-link{position:fixed;left:16px;top:12px;z-index:50;padding:12px 18px;background:var(--p-ink);color:#fff;transform:translateY(-160%);transition:transform .15s ease-out}
+.skip-link:focus{transform:translateY(0)}
+.shell{width:min(1440px,100%);margin-inline:auto;padding-inline:clamp(16px,3vw,48px)}
+.topbar{position:sticky;top:0;z-index:20;background:#f8f8f8f5;border-bottom:1px solid var(--border-default);backdrop-filter:blur(12px);padding-top:env(safe-area-inset-top)}
+.topbar-inner{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:24px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:13px;font-weight:600;white-space:nowrap;min-height:44px}
+.brand-mark{width:24px;height:24px;border:1.5px solid var(--p-ink);border-radius:50%;position:relative}
+.brand-mark:after{content:'';position:absolute;inset:4px;border:1px solid var(--p-ink);border-radius:50%}
+.section-nav{min-width:0;overflow-x:auto;scrollbar-width:thin}
+.section-nav ul{display:flex;justify-content:flex-end;gap:4px;list-style:none;margin:0;padding:0;width:max-content;min-width:100%}
+.section-nav a{display:flex;align-items:center;min-height:44px;padding:8px 11px;font-family:var(--font-mono);font-size:12px;white-space:nowrap;border-bottom:2px solid transparent;transition:background-color .15s ease-out,color .15s ease-out}
+.section-nav a:hover,.section-nav a[aria-current="location"]{background:var(--p-soft);border-bottom-color:var(--p-ink)}
+.search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;padding:10px 0 12px;border-top:1px solid var(--border-default)}
+.search-form{display:flex;align-items:center;gap:8px;min-width:0}
+.search-field{position:relative;flex:1;min-width:0}
+.search-field svg{position:absolute;left:14px;top:50%;width:19px;height:19px;transform:translateY(-50%);fill:none;stroke:var(--p-muted);stroke-width:1.8;pointer-events:none}
+.search-field input{width:100%;min-height:46px;border:1px solid var(--border-default);border-radius:7px;background:var(--p-white);color:var(--p-ink);padding:10px 14px 10px 43px;font-family:var(--font-mono);font-size:14px}
+.search-field input::placeholder{color:#71767d}
+.clear-button,.empty-reset{min-height:44px;border:1px solid var(--p-ink);background:transparent;color:var(--p-ink);padding:8px 16px;border-radius:6px;transition:background-color .15s ease-out,color .15s ease-out}
+.clear-button:hover,.empty-reset:hover{background:var(--p-ink);color:#fff}
+.result-count{margin:0;font-family:var(--font-mono);font-size:12px;white-space:nowrap}
+.hero{display:grid;grid-template-columns:minmax(0,2fr) minmax(250px,1fr);gap:clamp(32px,6vw,96px);padding-block:clamp(48px,7vw,96px) 48px;border-bottom:1px solid var(--border-default)}
+.eyebrow{margin:0 0 20px;font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.hero h1{max-width:850px;margin:0;font-size:clamp(38px,6.2vw,88px);font-weight:650;line-height:1.04;letter-spacing:-.045em}
+.hero h1 span{display:block;color:var(--p-muted);font-weight:450}
+.hero-lead{max-width:65ch;margin:26px 0 0;font-size:clamp(16px,1.5vw,20px);line-height:1.6}
+.hero-aside{align-self:end;border-top:1px solid var(--p-ink);padding-top:18px}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0}
+.hero-stats dt{font-family:var(--font-mono);font-size:12px;color:var(--p-muted)}
+.hero-stats dd{margin:2px 0 0;font-size:32px;line-height:1.2}
+.hero-note{margin:22px 0 0;font-size:14px;color:var(--p-muted)}
+main{overflow:clip}
+.content-section{padding-block:56px 20px;scroll-margin-top:170px}
+.section-heading{display:grid;grid-template-columns:64px minmax(180px,.8fr) minmax(280px,1.4fr);align-items:end;gap:24px;margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid var(--p-ink)}
+.section-number{font-family:var(--font-mono);font-size:13px;color:var(--p-muted)}
+.section-heading h2{margin:0;font-size:clamp(26px,3.4vw,46px);line-height:1.12;letter-spacing:-.03em}
+.section-heading p{max-width:65ch;margin:0;color:var(--p-muted);font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{min-width:0;display:flex;flex-direction:column;background:var(--surface-card);border:1px solid var(--border-default);border-radius:var(--radius-card);overflow:hidden;transition:border-color .15s ease-out,transform .15s ease-out;break-inside:avoid}
+.card:hover{border-color:var(--p-ink);transform:translateY(-2px)}
+.diagram{position:relative;min-height:156px;display:flex;align-items:center;justify-content:center;padding:18px 14px 12px;background:var(--p-white);border-bottom:1px solid var(--border-default);transition:background-color .15s ease-out}
+.card:hover .diagram,.card:focus-within .diagram{background:var(--p-soft)}
+.diagram:after{content:attr(data-tooltip);position:absolute;left:50%;bottom:8px;z-index:3;max-width:calc(100% - 24px);padding:5px 9px;background:var(--p-ink);color:#fff;border-radius:4px;font-family:var(--font-mono);font-size:11px;line-height:1.35;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transform:translate(-50%,4px);transition:opacity .15s ease-out,transform .15s ease-out}
+.card:hover .diagram:after,.card:focus-within .diagram:after{opacity:1;transform:translate(-50%,0)}
+.bpmn{display:block;width:auto;max-width:100%;height:116px;color:var(--p-ink);overflow:visible;transition:transform .15s ease-out}
+.card:hover .bpmn{transform:scale(1.025)}
+.bpmn.wide-figure{width:100%;height:126px}
+.bpmn .shape{fill:#fff;stroke:currentColor;stroke-width:2;vector-effect:non-scaling-stroke}
+.bpmn .thin{stroke-width:1.5}
+.bpmn .heavy{stroke-width:4}
+.bpmn .line{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.bpmn .arrow{fill:currentColor;stroke:none}
+.bpmn .open-arrow{fill:#fff;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.bpmn .dashed{stroke-dasharray:8 6}
+.bpmn .dotted{stroke-dasharray:1 7;stroke-width:3}
+.bpmn .container{fill:var(--p-container);stroke:currentColor;stroke-width:2}
+.bpmn .boundary{stroke-width:2.2}
+.bpmn text{font-family:var(--font-mono);fill:currentColor;stroke:none}
+.bpmn use{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.bpmn .solid-marker{fill:currentColor}
+.card-body{padding:20px 20px 16px}
+.card h3{margin:0 0 10px;font-size:20px;line-height:1.28;letter-spacing:-.02em}
+.definition{margin:0;color:var(--text-main);font-size:15px;line-height:1.6}
+.recognize{margin-top:16px;padding-top:14px;border-top:1px solid var(--border-default)}
+.recognize h4,.work h4,.expanded-content h4{margin:0 0 5px;font-family:var(--font-mono);font-size:11px;line-height:1.5;letter-spacing:.06em;text-transform:uppercase}
+.recognize p{margin:0;color:var(--p-muted);font-size:14px;line-height:1.55}
+.work{margin-top:auto;padding:16px 20px 20px;background:var(--work-bg);color:var(--p-accent-dark);border-top:1px solid #2052bb2b}
+.work h4{color:var(--work-accent)}
+.work p{margin:0;font-size:14px;line-height:1.6}
+.work strong{font-weight:700}
+.subprocess-details{border-bottom:1px solid var(--border-default)}
+.subprocess-details .diagram{border-bottom:0;min-height:156px;list-style:none;flex-direction:column}
+.subprocess-details summary::-webkit-details-marker{display:none}
+.expand-hint{font-family:var(--font-mono);font-size:11px;color:var(--p-muted);padding:4px 8px}
+.open-hint{display:none}
+.subprocess-details[open] .closed-hint{display:none}
+.subprocess-details[open] .open-hint{display:inline}
+.expanded-content{padding:16px 20px 20px;border-top:1px solid var(--border-default);background:var(--p-paper)}
+.expanded-content .bpmn{height:150px;width:100%}
+.expanded-content p{margin:8px 0 0;font-size:13px;color:var(--p-muted)}
+.empty-state{padding:56px 20px;text-align:center;border:1px solid var(--p-ink);margin-block:32px}
+.empty-state h2{margin:0 0 8px;font-size:28px}
+.empty-state p{margin:0 0 20px;color:var(--p-muted)}
+.footer{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:64px;padding-block:28px calc(28px + env(safe-area-inset-bottom));border-top:1px solid var(--p-ink);font-family:var(--font-mono);font-size:12px}
+.footer p{margin:0}
+.back-top{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 0 8px 16px;text-decoration:underline;text-underline-offset:4px}
+
+@media(max-width:1100px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.topbar-inner{gap:12px}
+.section-nav a{padding-inline:8px}
+.section-heading{grid-template-columns:50px minmax(180px,.8fr) 1.2fr}
+}
+
+@media(max-width:760px){html{scroll-padding-top:200px}
+.shell{padding-inline:16px}
+.topbar-inner{grid-template-columns:1fr;gap:0;min-height:0}
+.brand{min-height:48px}
+.section-nav{margin-inline:-16px;padding-inline:8px}
+.section-nav ul{justify-content:flex-start;min-width:max-content}
+.section-nav a{min-height:44px;padding-inline:12px}
+.search-row{grid-template-columns:1fr;gap:6px;padding-block:8px 10px}
+.search-form{width:100%}
+.result-count{font-size:11px}
+.hero{grid-template-columns:1fr;gap:32px;padding-block:40px 32px}
+.hero h1{font-size:clamp(38px,12vw,62px)}
+.hero-aside{max-width:none}
+.content-section{padding-top:42px;scroll-margin-top:200px}
+.section-heading{grid-template-columns:40px 1fr;gap:8px 12px;align-items:start}
+.section-heading p{grid-column:2;font-size:14px}
+.cards{grid-template-columns:1fr;gap:14px}
+.card:hover{transform:none}
+.diagram{min-height:148px}
+.footer{align-items:flex-start;flex-direction:column;gap:8px}
+.back-top{padding-left:0}
+.clear-button{padding-inline:12px}
+}
+
+@media(max-width:390px){.hero-stats dd{font-size:28px}
+.search-field input{font-size:13px;padding-left:39px}
+.search-field svg{left:11px}
+.clear-button{font-size:13px;padding-inline:10px}
+.card-body,.work{padding-inline:16px}
+.diagram:after{font-size:10px}
+.section-heading h2{font-size:27px}
+}
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}
+*,*:before,*:after{transition:none!important;animation:none!important}
+.card:hover,.card:hover .bpmn{transform:none}
+}
+
+@page{size:A4;margin:11mm}
+
+@media print{html{scroll-padding-top:0}
+body{background:#fff;font-size:10pt;line-height:1.4;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.topbar,.skip-link,.empty-state,.back-top{display:none!important}
+.shell{width:100%;padding:0}
+.hero{grid-template-columns:2fr 1fr;gap:24px;padding:0 0 18px}
+.hero h1{font-size:30pt}
+.hero h1 span{display:inline}
+.hero-lead{font-size:10pt;margin-top:12px}
+.hero-aside{padding-top:8px}
+.hero-stats dd{font-size:20pt}
+.hero-note{font-size:8pt;margin-top:10px}
+.content-section{padding:18px 0 4px;scroll-margin-top:0}
+.section-heading{grid-template-columns:35px 1fr 1.4fr;gap:12px;margin-bottom:12px;padding-bottom:8px;break-after:avoid}
+.section-heading h2{font-size:20pt}
+.section-heading p{font-size:8pt}
+.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.card{display:flex!important;break-inside:avoid;border-radius:5px;transform:none!important}
+.card[hidden],.content-section[hidden]{display:block!important}
+.diagram,.subprocess-details .diagram{min-height:112px;padding:8px;background:#fff!important}
+.bpmn{height:88px;transform:none!important}
+.bpmn.wide-figure{height:96px}
+.diagram:after,.expand-hint{display:none!important}
+.card-body{padding:12px}
+.card h3{font-size:13pt;margin-bottom:6px}
+.definition{font-size:9pt}
+.recognize{margin-top:8px;padding-top:8px}
+.recognize p,.work p{font-size:8.5pt}
+.recognize h4,.work h4,.expanded-content h4{font-size:7.5pt}
+.work{padding:10px 12px;background:#edf2fc!important}
+.expanded-content{display:block!important;padding:10px;border-top:1px solid #ccc}
+.expanded-content .bpmn{height:105px}
+.expanded-content p{font-size:8pt}
+.footer{margin-top:20px;padding:12px 0;font-size:8pt}
+a{text-decoration:none}
+}
+
+</style>
+</head>
+<body>
+<a class="skip-link" href="#content">Перейти к шпаргалке</a>
+<svg class="svg-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <symbol id="marker-user" viewBox="0 0 24 24">
+<circle cx="12" cy="5" r="3"/>
+<path d="M6 21v-3a6 6 0 0 1 12 0v3M8 13l4 3 4-3"/>
+</symbol>
+  <symbol id="marker-service" viewBox="0 0 24 24">
+<path d="m9.4 2 .5 2.1-1.7 1-2-.5-2 3.5 1.6 1.4v2l-1.6 1.4 2 3.5 2-.5 1.7 1 .5 2.1h4l.5-2.1 1.7-1 2 .5 2-3.5-1.6-1.4v-2l1.6-1.4-2-3.5-2 .5-1.7-1L13.4 2Z"/>
+<circle cx="11.4" cy="10.5" r="3.2"/>
+</symbol>
+  <symbol id="marker-receive" viewBox="0 0 24 24">
+<rect x="3" y="5" width="18" height="14" rx="1"/>
+<path d="m3 6 9 7 9-7"/>
+</symbol>
+  <symbol id="marker-send" viewBox="0 0 24 24">
+<path class="solid-marker" d="M3 5h18v14H3Z" fill="#2f3237" stroke="#2f3237"/>
+<path d="m4 6 8 6 8-6" fill="none" stroke="#fff"/>
+</symbol>
+  <symbol id="marker-manual" viewBox="0 0 24 24">
+<path d="M7 12V6a1.4 1.4 0 0 1 2.8 0v4-6a1.4 1.4 0 0 1 2.8 0v6-5a1.4 1.4 0 0 1 2.8 0v6-3a1.4 1.4 0 0 1 2.8 0v7c0 4-2.5 7-6.5 7H10c-2 0-3.2-.8-4.3-2.4L2.5 15a1.5 1.5 0 0 1 2.4-1.8L7 15"/>
+</symbol>
+  <symbol id="marker-script" viewBox="0 0 24 24">
+<path d="M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 15h8M8 18h5"/>
+</symbol>
+  <symbol id="marker-collapsed" viewBox="0 0 24 24">
+<path d="M12 5v14M5 12h14"/>
+</symbol>
+  <symbol id="trigger-timer" viewBox="0 0 24 24">
+<circle cx="12" cy="13" r="8"/>
+<path d="M12 8v5l3 2M9 2h6M12 2v3"/>
+</symbol>
+  <symbol id="trigger-error" viewBox="0 0 24 24">
+<path d="m13 2-8 12h6l-1 8 9-13h-7Z"/>
+</symbol>
+  <symbol id="trigger-escalation" viewBox="0 0 24 24">
+<path d="M12 21V4M5 11l7-7 7 7M7 21h10"/>
+</symbol>
+</defs>
+</svg>
+<header class="topbar">
+  <div class="shell topbar-inner">
+<a class="brand" href="#top" aria-label="BPMN 2.0 — к началу страницы">
+<span class="brand-mark" aria-hidden="true">
+</span>BPMN 2.0 / ШПАРГАЛКА</a>
+<nav class="section-nav" aria-label="Разделы шпаргалки">
+<ul>
+<li>
+<a href="#tasks" data-nav="tasks">01 Задачи</a>
+</li>
+<li>
+<a href="#events" data-nav="events">02 События</a>
+</li>
+<li>
+<a href="#gateways" data-nav="gateways">03 Шлюзы</a>
+</li>
+<li>
+<a href="#flows" data-nav="flows">04 Стрелки и потоки</a>
+</li>
+<li>
+<a href="#pools" data-nav="pools">05 Пулы и дорожки</a>
+</li>
+<li>
+<a href="#artifacts" data-nav="artifacts">06 Артефакты данных</a>
+</li>
+<li>
+<a href="#colors" data-nav="colors">07 Цвета на схемах</a>
+</li>
+</ul>
+</nav>
+</div>
+  <div class="shell search-row">
+<form class="search-form" id="search-form" role="search" hidden>
+<div class="search-field">
+<label for="search" class="skip-link">Поиск по элементам и работам</label>
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<circle cx="10.5" cy="10.5" r="6.5"/>
+<path d="m16 16 5 5"/>
+</svg>
+<input id="search" type="search" autocomplete="off" placeholder="Например: таймер, вагон, BlackRussia…" aria-describedby="result-count">
+</div>
+<button class="clear-button" id="clear-search" type="button" hidden>Очистить</button>
+</form>
+<p class="result-count" id="result-count" role="status" aria-live="polite">36 карточек</p>
+</div>
+</header>
+<div class="shell" id="top">
+  <section class="hero" aria-labelledby="page-title">
+<div>
+<p class="eyebrow">Нотация → логика → ваши схемы</p>
+<h1 id="page-title">BPMN 2.0 <span>шпаргалка к защите</span>
+</h1>
+<p class="hero-lead">Фигура, маркер и рамка — главные подсказки. Находите элемент через поиск, сравнивайте с похожими и сразу вспоминайте, где он встречается в ваших учебных работах.</p>
+</div>
+<aside class="hero-aside" aria-label="Состав шпаргалки">
+<dl class="hero-stats">
+<div>
+<dt>разделов</dt>
+<dd>7</dd>
+</div>
+<div>
+<dt>карточек</dt>
+<dd>36</dd>
+</div>
+<div>
+<dt>работ</dt>
+<dd>4</dd>
+</div>
+</dl>
+<p class="hero-note">BlackRussia · ремонт вагона · выдача карты Альфа-банка · свёрнутый подпроцесс</p>
+</aside>
+</section>
+  <main id="content">
+<section class="content-section" id="tasks" data-section aria-labelledby="heading-tasks">
+<div class="section-heading">
+<span class="section-number">01 / 07</span>
+<h2 id="heading-tasks">Задачи</h2>
+<p>Что именно выполняется в процессе. Маркер сверху по центру отвечает на вопрос «кто выполняет».</p>
+</div>
+<div class="cards">
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Пользовательская задача">
+<svg class="bpmn " viewBox="0 0 160 120" role="img" aria-labelledby="svg-title-1" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-1">Пользовательская</title>
+<rect class="shape" x="20" y="20" width="120" height="80" rx="9"/>
+<use href="#marker-user" x="68" y="27" width="24" height="24"/>
+<text x="80" y="72" text-anchor="middle" font-size="9">Пользовательская</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Пользовательская задача</h3>
+<p class="definition">Человек выполняет шаг в информационной системе: заполняет форму, проверяет данные или подтверждает решение.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Скруглённый прямоугольник 120×80 с контурным человеком сверху по центру.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 1:</strong> «Согласовать встречу», «Подготовить документацию сервиса (Notion)». <strong>Работа 2:</strong> «Составить дефектную ведомость», «Выпустить вагон из ремонта».</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Сервисная задача">
+<svg class="bpmn " viewBox="0 0 160 120" role="img" aria-labelledby="svg-title-2" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-2">Сервисная</title>
+<rect class="shape" x="20" y="20" width="120" height="80" rx="9"/>
+<use href="#marker-service" x="68" y="27" width="24" height="24"/>
+<text x="80" y="72" text-anchor="middle" font-size="9">Сервисная</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Сервисная задача</h3>
+<p class="definition">Работу автоматически выполняет система или внешний сервис, без действий человека на этом шаге.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Контурная шестерёнка сверху по центру задачи.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 1:</strong> «Выполнить релиз сервиса». <strong>Работа 3:</strong> «Проверить паспорт в базах МВД и СМЭВ», «Запросить скоринг в БКИ».</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Задача отправки сообщения">
+<svg class="bpmn " viewBox="0 0 160 120" role="img" aria-labelledby="svg-title-3" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-3">Отправка</title>
+<rect class="shape" x="20" y="20" width="120" height="80" rx="9"/>
+<use href="#marker-send" x="68" y="27" width="24" height="24"/>
+<text x="80" y="72" text-anchor="middle" font-size="9">Отправка</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Задача отправки сообщения</h3>
+<p class="definition">Отправляет сообщение внешнему участнику и сразу передаёт токен дальше, не ожидая ответа.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Закрашенный конверт сверху по центру; не путать с пустым конвертом получения.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 2:</strong> «Заказать колёсные пары у завода», «Выставить счёт владельцу вагона». <strong>Работа 3:</strong> «Уведомить клиента об отказе», «Предложить клиенту время встречи».</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Задача получения сообщения">
+<svg class="bpmn " viewBox="0 0 160 120" role="img" aria-labelledby="svg-title-4" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-4">Получение</title>
+<rect class="shape" x="20" y="20" width="120" height="80" rx="9"/>
+<use href="#marker-receive" x="68" y="27" width="24" height="24"/>
+<text x="80" y="72" text-anchor="middle" font-size="9">Получение</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Задача получения сообщения</h3>
+<p class="definition">Останавливает движение токена и ждёт входящее сообщение. Только после получения процесс продолжается.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Пустой контурный конверт сверху по центру задачи.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 2:</strong> «Получить колёсные пары от завода» и аналогичное получение от резервного поставщика.</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Ручная задача">
+<svg class="bpmn " viewBox="0 0 160 120" role="img" aria-labelledby="svg-title-5" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-5">Ручная</title>
+<rect class="shape" x="20" y="20" width="120" height="80" rx="9"/>
+<use href="#marker-manual" x="68" y="27" width="24" height="24"/>
+<text x="80" y="72" text-anchor="middle" font-size="9">Ручная</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Ручная задача</h3>
+<p class="definition">Человек выполняет действие руками или вне информационной системы; автоматизация этого шага не предполагается.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Контурная ладонь сверху по центру.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 1:</strong> «Выявить потребность в сервисе», «Провести встречу с Web Developer». <strong>Работа 2:</strong> «Провести дефектовку», «Ремонтировать вагон», «Проверить качество ремонта».</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Задача-сценарий / скрипт">
+<svg class="bpmn " viewBox="0 0 160 120" role="img" aria-labelledby="svg-title-6" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-6">Скрипт</title>
+<rect class="shape" x="20" y="20" width="120" height="80" rx="9"/>
+<use href="#marker-script" x="68" y="27" width="24" height="24"/>
+<text x="80" y="72" text-anchor="middle" font-size="9">Скрипт</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Задача-сценарий / скрипт</h3>
+<p class="definition">Система выполняет программный сценарий, записанный непосредственно для этой задачи в модели.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Документ с загнутым углом и строками сверху по центру.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 3:</strong> «Активировать карту в АБС».</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Многоэкземплярная задача">
+<svg class="bpmn " viewBox="0 0 320 120" role="img" aria-labelledby="svg-title-7" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-7">Многоэкземплярная задача: параллельное и последовательное выполнение</title>
+<rect class="shape" x="10" y="20" width="120" height="80" rx="9"/>
+<rect class="shape" x="190" y="20" width="120" height="80" rx="9"/>
+<text x="70" y="57" text-anchor="middle" font-size="9">Параллельно</text>
+<text x="250" y="57" text-anchor="middle" font-size="9">По очереди</text>
+<path class="line" d="M59 82v11M70 82v11M81 82v11"/>
+<path class="line" d="M239 82h22M239 87h22M239 92h22"/>
+</svg>
+</div>
+<div class="card-body">
+<h3>Многоэкземплярная задача</h3>
+<p class="definition">Одна задача запускается несколько раз: параллельно для всех экземпляров или последовательно один за другим.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Три вертикальных штриха ||| — параллельно; три горизонтальных ≡ — по очереди. Маркер расположен внизу.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>В четырёх представленных работах многоэкземплярные задачи не используются.</p>
+</div>
+</article>
+<article class="card" data-card>
+<details class="subprocess-details">
+<summary class="diagram" data-tooltip="Свёрнутый подпроцесс">
+<svg class="bpmn " viewBox="0 0 160 120" role="img" aria-labelledby="svg-title-8" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-8">Реализация сервиса</title>
+<rect class="shape" x="20" y="20" width="120" height="80" rx="9"/>
+<text x="80" y="72" text-anchor="middle" font-size="9">Реализация сервиса</text>
+<path class="line" d="M80 80v14M73 87h14"/>
+</svg>
+<span class="expand-hint">
+<span class="closed-hint">Нажмите, чтобы развернуть</span>
+<span class="open-hint">Нажмите, чтобы свернуть</span>
+</span>
+</summary>
+<div class="expanded-content">
+<h4>Внутри «Реализации сервиса»</h4>
+<svg class="bpmn wide-figure" viewBox="0 0 440 205" role="img" aria-labelledby="svg-title-9" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-9">Содержимое подпроцесса Реализация сервиса</title>
+<polygon class="shape" points="70,55 110,95 70,135 30,95"/>
+<path class="line" d="M58 83 82 107M82 83 58 107"/>
+<text x="70" y="30" text-anchor="middle" font-size="10">Проверки пройдены?</text>
+<path class="line" d="M110 95h90V55h35"/>
+<path class="arrow" d="m235 50 8 5-8 5Z"/>
+<path class="line" d="M200 95v55h35"/>
+<path class="arrow" d="m235 145 8 5-8 5Z"/>
+<text x="168" y="47" font-size="10">да</text>
+<text x="168" y="145" font-size="10">нет</text>
+<circle class="shape heavy" cx="273" cy="55" r="30"/>
+<circle class="shape heavy" cx="273" cy="150" r="30"/>
+<text x="318" y="52" font-size="9">Реализация</text>
+<text x="318" y="65" font-size="9">завершена</text>
+<text x="318" y="147" font-size="9">Доработка</text>
+<text x="318" y="160" font-size="9">требуется</text>
+</svg>
+<p>Эксклюзивный шлюз «Проверки пройдены?» ведёт к двум самостоятельным завершениям веток.</p>
+</div>
+</details>
+<div class="card-body">
+<h3>Свёрнутый подпроцесс</h3>
+<p class="definition">Самостоятельная часть процесса показана как одна задача: внутренние шаги скрыты до разворачивания.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Знак «+» внизу по центру. Нажмите на фигуру в этой карточке, чтобы увидеть содержимое Работы 4.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 4:</strong> «Реализация сервиса». Внутри — эксклюзивный шлюз «Проверки пройдены?» и два конечных события: «Реализация завершена» и «Доработка требуется».</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Развёрнутый подпроцесс">
+<svg class="bpmn wide-figure" viewBox="0 0 570 260" role="img" aria-labelledby="svg-title-10" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-10">Развёрнутый подпроцесс Проверка заявки клиента</title>
+<rect class="shape" x="10" y="10" width="550" height="240" rx="10"/>
+<polygon class="shape" points="70,90 110,130 70,170 30,130"/>
+<path class="line" d="M70 115v30M55 130h30"/>
+<rect class="shape" x="150" y="30" width="120" height="80" rx="9"/>
+<use href="#marker-service" x="200" y="35" width="20" height="20"/>
+<text x="210" y="72" text-anchor="middle" font-size="10">МВД / СМЭВ</text>
+<rect class="shape" x="150" y="150" width="120" height="80" rx="9"/>
+<use href="#marker-service" x="200" y="155" width="20" height="20"/>
+<text x="210" y="192" text-anchor="middle" font-size="10">Скоринг БКИ</text>
+<polygon class="shape" points="330,90 370,130 330,170 290,130"/>
+<path class="line" d="M330 115v30M315 130h30"/>
+<rect class="shape" x="420" y="90" width="120" height="80" rx="9"/>
+<use href="#marker-user" x="470" y="95" width="20" height="20"/>
+<text x="480" y="137" text-anchor="middle" font-size="10">Лимиты</text>
+<path class="line" d="M110 130H130V70H146"/>
+<path class="arrow" d="m146 65 8 5-8 5Z"/>
+<path class="line" d="M130 130v60h16"/>
+<path class="arrow" d="m146 185 8 5-8 5Z"/>
+<path class="line" d="M270 70h20v60h4"/>
+<path class="arrow" d="m291 125 5 8 5-8Z"/>
+<path class="line" d="M270 190h20v-60"/>
+<path class="arrow" d="m291 135 5-8 5 8Z"/>
+<path class="line" d="M370 130h46"/>
+<path class="arrow" d="m416 125 8 5-8 5Z"/>
+</svg>
+</div>
+<div class="card-body">
+<h3>Развёрнутый подпроцесс</h3>
+<p class="definition">Внутренние задачи, шлюзы и потоки видны прямо внутри границы подпроцесса на основной схеме.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Скруглённая граница с видимым содержимым; знака «+» внизу нет.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 3:</strong> «Проверка заявки клиента»: параллельно проверяются паспорт и скоринг, затем после слияния подтверждаются лимиты.</p>
+</div>
+</article>
+</div>
+</section>
+<section class="content-section" id="events" data-section aria-labelledby="heading-events">
+<div class="section-heading">
+<span class="section-number">02 / 07</span>
+<h2 id="heading-events">События</h2>
+<p>То, что запускает процесс, происходит во время ожидания или завершает ветку. Триггер в центре уточняет событие.</p>
+</div>
+<div class="cards">
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Стартовое событие">
+<svg class="bpmn " viewBox="0 0 120 120" role="img" aria-labelledby="svg-title-11" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-11">Старт</title>
+<circle class="shape thin" cx="60" cy="50" r="30"/>
+<text x="60" y="105" text-anchor="middle" font-size="10">Старт</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Стартовое событие</h3>
+<p class="definition">Точка начала процесса без конкретного триггера: процесс просто инициируется участником или в рамках сценария.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Одинарный круг Ø60 с тонкой сплошной рамкой и пустым центром.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 1:</strong> «Возникла потребность в новом сервисе». <strong>Работа 3:</strong> «Заявка получена».</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Стартовое событие-сообщение">
+<svg class="bpmn " viewBox="0 0 120 120" role="img" aria-labelledby="svg-title-12" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-12">Старт-сообщение</title>
+<circle class="shape thin" cx="60" cy="50" r="30"/>
+<use href="#marker-receive" x="48" y="38" width="24" height="24"/>
+<text x="60" y="105" text-anchor="middle" font-size="10">Старт-сообщение</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Стартовое событие-сообщение</h3>
+<p class="definition">Процесс запускается только после получения определённого входящего сообщения.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Тонкий одинарный круг с пустым конвертом в центре.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 2:</strong> «Уведомление о прибытии вагона получено».</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Промежуточное ожидание сообщения">
+<svg class="bpmn " viewBox="0 0 120 120" role="img" aria-labelledby="svg-title-13" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-13">Ожидание сообщения</title>
+<circle class="shape thin" cx="60" cy="50" r="30"/>
+<circle class="shape thin" cx="60" cy="50" r="26"/>
+<use href="#marker-receive" x="48" y="38" width="24" height="24"/>
+<text x="60" y="105" text-anchor="middle" font-size="10">Ожидание сообщения</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Промежуточное ожидание сообщения</h3>
+<p class="definition">Процесс приостанавливается в середине потока и ждёт сообщение, после чего продолжает работу.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Двойная тонкая рамка и пустой конверт в центре.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 1:</strong> «Замечания модераторов получены». <strong>Работа 2:</strong> «Оплата получена». <strong>Работа 3:</strong> «Ответ клиента получен».</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Промежуточное ожидание таймера">
+<svg class="bpmn " viewBox="0 0 120 120" role="img" aria-labelledby="svg-title-14" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-14">Таймер</title>
+<circle class="shape thin" cx="60" cy="50" r="30"/>
+<circle class="shape thin" cx="60" cy="50" r="26"/>
+<use href="#trigger-timer" x="48" y="38" width="24" height="24"/>
+<text x="60" y="105" text-anchor="middle" font-size="10">Таймер</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Промежуточное ожидание таймера</h3>
+<p class="definition">Поток ждёт наступления срока или истечения заданного интервала времени.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Двойная тонкая рамка и контурные часы в центре.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 1:</strong> «Прошло 14 дней после релиза». <strong>Работа 3:</strong> «Истекло 4 часа».</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Промежуточное событие-отправка сообщения">
+<svg class="bpmn " viewBox="0 0 120 120" role="img" aria-labelledby="svg-title-15" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-15">Отправка сообщения</title>
+<circle class="shape thin" cx="60" cy="50" r="30"/>
+<circle class="shape thin" cx="60" cy="50" r="26"/>
+<use href="#marker-send" x="48" y="38" width="24" height="24"/>
+<text x="60" y="105" text-anchor="middle" font-size="10">Отправка сообщения</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Промежуточное событие-отправка сообщения</h3>
+<p class="definition">В середине процесса отправляет сообщение наружу и сразу продолжает поток.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Двойная тонкая рамка и закрашенный конверт.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 1:</strong> «Релиз объявлен модераторам».</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Конечное событие">
+<svg class="bpmn " viewBox="0 0 120 120" role="img" aria-labelledby="svg-title-16" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-16">Конец</title>
+<circle class="shape heavy" cx="60" cy="50" r="30"/>
+<text x="60" y="105" text-anchor="middle" font-size="10">Конец</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Конечное событие</h3>
+<p class="definition">Завершает одну ветку процесса. Если веток несколько, каждая может иметь собственный результат завершения.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Одинарный круг Ø60 с толстой рамкой и пустым центром.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>Во всех четырёх работах ветки имеют отдельные завершения: например, «Запрос отклонён», «Сервис выпущен», «Заявка аннулирована по таймауту», «Реализация завершена».</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Конечное событие-ошибка">
+<svg class="bpmn " viewBox="0 0 120 120" role="img" aria-labelledby="svg-title-17" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-17">Конец-ошибка</title>
+<circle class="shape heavy" cx="60" cy="50" r="30"/>
+<use href="#trigger-error" x="48" y="38" width="24" height="24"/>
+<text x="60" y="105" text-anchor="middle" font-size="10">Конец-ошибка</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Конечное событие-ошибка</h3>
+<p class="definition">Завершает текущий уровень выполнения и «бросает» именованную ошибку наружу для обработки родительским процессом.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Толстая рамка конечного события и молния в центре.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>В четырёх представленных работах конец-ошибка не используется.</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Конечное событие-эскалация">
+<svg class="bpmn " viewBox="0 0 120 120" role="img" aria-labelledby="svg-title-18" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-18">Конец-эскалация</title>
+<circle class="shape heavy" cx="60" cy="50" r="30"/>
+<use href="#trigger-escalation" x="48" y="38" width="24" height="24"/>
+<text x="60" y="105" text-anchor="middle" font-size="10">Конец-эскалация</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Конечное событие-эскалация</h3>
+<p class="definition">Передаёт сигнал наверх по иерархии процесса; в отличие от ошибки, само по себе не означает аварийное прерывание работы.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Толстая рамка конечного события и стрелка вверх в центре.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>В четырёх представленных работах конец-эскалация не используется.</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Прерывающее граничное событие">
+<svg class="bpmn " viewBox="0 0 180 155" role="img" aria-labelledby="svg-title-19" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-19">Прерывающее: таймер / ошибка</title>
+<rect class="shape" x="20" y="20" width="120" height="80" rx="9"/>
+<text x="80" y="62" text-anchor="middle" font-size="9">Задача</text>
+<circle class="shape boundary" cx="65" cy="100" r="30"/>
+<use href="#trigger-timer" x="53" y="88" width="24" height="24"/>
+<circle class="shape boundary" cx="125" cy="100" r="30"/>
+<use href="#trigger-error" x="113" y="88" width="24" height="24"/>
+<text x="80" y="148" text-anchor="middle" font-size="9">Прерывающее: таймер / ошибка</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Прерывающее граничное событие</h3>
+<p class="definition">Прикреплено к границе выполняемой задачи. При срабатывании задача отменяется, а токен уходит по отдельной ветке обработки.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Одинарный круг на краю задачи со сплошной линией. Триггер — часы для таймера или молния для ошибки.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 2:</strong> прерывающий таймер «Срок поставки истёк (10 дней)» отменяет получение колёсных пар; далее заказ у завода отменяется и уходит резервному поставщику. Граничная ошибка в работах не используется.</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Непрерывающее граничное событие">
+<svg class="bpmn " viewBox="0 0 160 155" role="img" aria-labelledby="svg-title-20" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-20">Непрерывающий таймер</title>
+<rect class="shape" x="20" y="20" width="120" height="80" rx="9"/>
+<text x="80" y="62" text-anchor="middle" font-size="9">Задача</text>
+<circle class="shape boundary" cx="80" cy="100" r="30" stroke-dasharray="6 4"/>
+<use href="#trigger-timer" x="68" y="88" width="24" height="24"/>
+<text x="80" y="148" text-anchor="middle" font-size="9">Непрерывающий таймер</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Непрерывающее граничное событие</h3>
+<p class="definition">Реагирует на событие во время выполнения задачи, запускает дополнительную ветку, но исходную задачу не отменяет.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Одинарный круг на краю задачи с пунктирной линией; в этой работе триггер — часы.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 1:</strong> «Ответ Game Developer не получен за 2 рабочих дня». Задача продолжается, а отдельная ветка корректирует сроки задач в Jira.</p>
+</div>
+</article>
+</div>
+</section>
+<section class="content-section" id="gateways" data-section aria-labelledby="heading-gateways">
+<div class="section-heading">
+<span class="section-number">03 / 07</span>
+<h2 id="heading-gateways">Шлюзы</h2>
+<p>Управляют ветвлением и слиянием токенов. Маркер внутри ромба определяет правило выбора.</p>
+</div>
+<div class="cards">
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Эксклюзивный шлюз">
+<svg class="bpmn " viewBox="0 0 120 120" role="img" aria-labelledby="svg-title-21" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-21">Эксклюзивный</title>
+<polygon class="shape" points="60,10 100,50 60,90 20,50"/>
+<path class="line" d="M48 38 72 62M72 38 48 62"/>
+<text x="60" y="111" text-anchor="middle" font-size="10">Эксклюзивный</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Эксклюзивный шлюз</h3>
+<p class="definition">Направляет токен ровно по одному исходящему пути. На каждой альтернативной ветке должно быть условие.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Ромб 80×80 с маркером X; рядом с исходящими стрелками подписи условий.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 1:</strong> «Запрос принят?», «Тестирование успешно?» с возвратом на исправление замечаний QA. <strong>Работа 2:</strong> цепочка проверок колёсных пар и замечаний. <strong>Работа 3:</strong> «Заявка одобрена?». <strong>Работа 4:</strong> «Проверки пройдены?».</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Событийный шлюз">
+<svg class="bpmn " viewBox="0 0 120 120" role="img" aria-labelledby="svg-title-22" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-22">Событийный</title>
+<polygon class="shape" points="60,10 100,50 60,90 20,50"/>
+<circle class="line thin" cx="60" cy="50" r="18"/>
+<circle class="line thin" cx="60" cy="50" r="14"/>
+<path class="line thin" d="M60 41 68 47 65 58H55L52 47Z"/>
+<text x="60" y="111" text-anchor="middle" font-size="10">Событийный</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Событийный шлюз</h3>
+<p class="definition">Выбирает ветку по принципу «кто первый»: побеждает первое наступившее событие, остальные ожидания отменяются. После него ставят только события-обработчики.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Ромб с двойным кругом и пятиугольником внутри.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 1:</strong> «Что наступит первым?» — 14 дней после релиза или замечания модераторов. <strong>Работа 3:</strong> ответ клиента или таймер «Истекло 4 часа».</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Параллельный шлюз">
+<svg class="bpmn " viewBox="0 0 120 120" role="img" aria-labelledby="svg-title-23" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-23">Параллельный</title>
+<polygon class="shape" points="60,10 100,50 60,90 20,50"/>
+<path class="line" d="M60 35v30M45 50h30"/>
+<text x="60" y="111" text-anchor="middle" font-size="10">Параллельный</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Параллельный шлюз</h3>
+<p class="definition">При разделении запускает все исходящие ветки одновременно. При слиянии ждёт прихода токенов со всех входящих веток.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Ромб с жирным знаком «+» в центре; условия на ветках не нужны.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 3:</strong> проверка паспорта и скоринга; выпуск карты и назначение встречи; активация карты и установка приложения.</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Шлюз-слияние без маркера">
+<svg class="bpmn " viewBox="0 0 120 120" role="img" aria-labelledby="svg-title-24" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-24">Слияние</title>
+<polygon class="shape" points="60,10 100,50 60,90 20,50"/>
+<text x="60" y="111" text-anchor="middle" font-size="10">Слияние</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Шлюз-слияние без маркера</h3>
+<p class="definition">Объединяет альтернативные пути и пропускает дальше первый пришедший токен, не дожидаясь остальных.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Пустой ромб без X, «+» или другого маркера.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 1:</strong> слияние перед повторным тестированием после «Исправить замечания QA». <strong>Работа 2:</strong> три слияния в цепочке проверок и возврата на доработку.</p>
+</div>
+</article>
+</div>
+</section>
+<section class="content-section" id="flows" data-section aria-labelledby="heading-flows">
+<div class="section-heading">
+<span class="section-number">04 / 07</span>
+<h2 id="heading-flows">Стрелки и потоки</h2>
+<p>Показывают порядок выполнения, обмен сообщениями и связь пояснений с элементами схемы.</p>
+</div>
+<div class="cards">
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Поток управления">
+<svg class="bpmn " viewBox="0 0 240 80" role="img" aria-labelledby="svg-title-25" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-25">Поток управления</title>
+<path class="line" d="M20 42h185"/>
+<path class="arrow" d="m205 35 14 7-14 7Z"/>
+</svg>
+</div>
+<div class="card-body">
+<h3>Поток управления</h3>
+<p class="definition">Задаёт последовательность выполнения внутри одного пула. По нему перемещается токен процесса.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Сплошная линия с закрашенным треугольным наконечником; не пересекает границу пула.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>Во всех работах соединяет задачи, события и шлюзы. Например, в Работе 1 — петля «Исправить замечания QA» → слияние → ретест.</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Условный поток">
+<svg class="bpmn " viewBox="0 0 240 80" role="img" aria-labelledby="svg-title-26" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-26">Условный поток</title>
+<circle class="shape" cx="29" cy="42" r="6"/>
+<path class="line" d="M35 42h170"/>
+<path class="arrow" d="m205 35 14 7-14 7Z"/>
+<text x="95" y="25" font-size="11">да / нет</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Условный поток</h3>
+<p class="definition">Показывает ветку, по которой токен идёт только при выполнении подписанного условия. Обычно используется после эксклюзивного шлюза.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Небольшой кружок у начала сплошной линии и подпись «да / нет» или другого условия.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 1:</strong> ветки «Запрос принят?» и «Тестирование успешно?». <strong>Работа 2:</strong> «Нужны колёсные пары?», «Есть замечания?». <strong>Работа 3:</strong> «Заявка одобрена?».</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Поток по умолчанию">
+<svg class="bpmn " viewBox="0 0 240 80" role="img" aria-labelledby="svg-title-27" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-27">Поток по умолчанию</title>
+<path class="line" d="M20 42h185M27 51l12-18"/>
+<path class="arrow" d="m205 35 14 7-14 7Z"/>
+</svg>
+</div>
+<div class="card-body">
+<h3>Поток по умолчанию</h3>
+<p class="definition">Выбирается, если ни одно из явных условий альтернативных веток не сработало.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Косая черта «/» у начала сплошного потока.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>В четырёх представленных работах отдельный поток по умолчанию не используется; альтернативы подписаны явными условиями.</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Поток сообщений">
+<svg class="bpmn " viewBox="0 0 240 80" role="img" aria-labelledby="svg-title-28" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-28">Поток сообщений</title>
+<path class="line dashed" d="M20 42h185"/>
+<path class="open-arrow" d="m205 34 14 8-14 8"/>
+</svg>
+</div>
+<div class="card-body">
+<h3>Поток сообщений</h3>
+<p class="definition">Показывает обмен сообщениями между разными пулами. Он не управляет последовательностью действий внутри одного участника.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Пунктирная линия с открытым, незакрашенным наконечником; соединяет только разные пулы.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 1:</strong> два потока с пулом «Модераторы BlackRussia». <strong>Работа 2:</strong> восемь потоков с внешними участниками. <strong>Работа 3:</strong> пять потоков с «Клиент (Заявитель)».</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Ассоциация">
+<svg class="bpmn " viewBox="0 0 240 80" role="img" aria-labelledby="svg-title-29" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-29">Ассоциация</title>
+<path class="line dotted" d="M20 42h195"/>
+</svg>
+</div>
+<div class="card-body">
+<h3>Ассоциация</h3>
+<p class="definition">Связывает текстовую аннотацию или артефакт с элементом процесса, не влияя на движение токена.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Пунктир из отдельных точек, обычно без направленного наконечника.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 2:</strong> три текстовые аннотации-допущения аналитика прикреплены ассоциациями.</p>
+</div>
+</article>
+</div>
+</section>
+<section class="content-section" id="pools" data-section aria-labelledby="heading-pools">
+<div class="section-heading">
+<span class="section-number">05 / 07</span>
+<h2 id="heading-pools">Пулы и дорожки</h2>
+<p>Разграничивают участников процесса и зоны ответственности ролей внутри одного участника.</p>
+</div>
+<div class="cards">
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Развёрнутый пул — «белый ящик»">
+<svg class="bpmn wide-figure" viewBox="0 0 320 175" role="img" aria-labelledby="svg-title-30" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-30">Развёрнутый пул с дорожками</title>
+<rect class="container" x="10" y="10" width="300" height="150"/>
+<path class="line" d="M45 10v150M45 85h265"/>
+<text x="28" y="85" text-anchor="middle" font-size="10" transform="rotate(-90 28 85)">Пул: депо</text>
+<text x="58" y="50" font-size="10">Дорожка: мастер участка</text>
+<text x="58" y="125" font-size="10">Дорожка: бригада</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Развёрнутый пул — «белый ящик»</h3>
+<p class="definition">Показывает границы процесса участника и его внутреннее содержимое. Дорожки внутри делят работу по ролям, а не по конкретным должностям.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Большой контейнер со светло-серой заливкой и горизонтальными полосами-дорожками; сплошные потоки остаются внутри пула.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 1:</strong> пул разработки сервиса с дорожками QA, Web Developer, Game Developer, Project Manager, Game Designer. <strong>Работа 2:</strong> «Вагоноремонтное депо». <strong>Работа 3:</strong> пул АО «Альфа-банк».</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Свёрнутый пул — «чёрный ящик»">
+<svg class="bpmn " viewBox="0 0 320 140" role="img" aria-labelledby="svg-title-31" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-31">Свёрнутый пул — чёрный ящик</title>
+<rect class="container" x="10" y="35" width="300" height="70"/>
+<text x="160" y="75" text-anchor="middle" font-size="11">Внешний участник</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Свёрнутый пул — «чёрный ящик»</h3>
+<p class="definition">Обозначает внешнего участника без раскрытия его внутреннего процесса. С ним обмениваются только потоками сообщений.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Отдельный светло-серый прямоугольник с именем участника, но без задач и дорожек внутри.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 1:</strong> «Модераторы BlackRussia». <strong>Работа 2:</strong> «Станция», «Завод», «Резервный поставщик», «Владелец вагона». <strong>Работа 3:</strong> «Клиент (Заявитель)».</p>
+</div>
+</article>
+</div>
+</section>
+<section class="content-section" id="artifacts" data-section aria-labelledby="heading-artifacts">
+<div class="section-heading">
+<span class="section-number">06 / 07</span>
+<h2 id="heading-artifacts">Артефакты данных</h2>
+<p>Показывают документы, постоянные хранилища и пояснения аналитика, не меняя саму последовательность потока.</p>
+</div>
+<div class="cards">
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Объект данных">
+<svg class="bpmn " viewBox="0 0 190 135" role="img" aria-labelledby="svg-title-32" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-32">Объект данных</title>
+<path class="shape" d="M55 15h55l25 25v70H55Z"/>
+<path class="line" d="M110 15v25h25"/>
+<text x="95" y="65" text-anchor="middle" font-size="9">Дефектная</text>
+<text x="95" y="79" text-anchor="middle" font-size="9">ведомость</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Объект данных</h3>
+<p class="definition">Документ или набор данных, который создаётся либо используется задачами в ходе процесса.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Лист с загнутым верхним правым углом; связь со схемой выполняется ассоциацией.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 2:</strong> «Дефектная ведомость» и «Счёт».</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Хранилище данных">
+<svg class="bpmn " viewBox="0 0 190 135" role="img" aria-labelledby="svg-title-33" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-33">Хранилище данных</title>
+<path class="shape" d="M50 30v65c0 10 20 18 45 18s45-8 45-18V30"/>
+<ellipse class="shape" cx="95" cy="30" rx="45" ry="18"/>
+<path class="line" d="M50 60c0 10 20 18 45 18s45-8 45-18"/>
+<text x="95" y="72" text-anchor="middle" font-size="9">Склад депо</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Хранилище данных</h3>
+<p class="definition">Постоянное внешнее хранилище, из которого процесс читает данные или в которое сохраняет их.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Фигура цилиндра, похожая на условный значок базы данных или склада.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 2:</strong> «Склад депо» — источник сведений о наличии колёсных пар.</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Текстовая аннотация аналитика">
+<svg class="bpmn " viewBox="0 0 190 135" role="img" aria-labelledby="svg-title-34" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-34">Текстовая аннотация</title>
+<path class="line" d="M65 20H45v90h20M45 65H20"/>
+<text x="78" y="48" font-size="10">Допущение</text>
+<text x="78" y="66" font-size="10">аналитика</text>
+<text x="78" y="91" font-size="9">срок / норматив</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Текстовая аннотация аналитика</h3>
+<p class="definition">Фиксирует пояснение, допущение, срок или норматив рядом с нужной частью схемы.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Открытая квадратная скобка с текстом; к элементу прикрепляется точечной ассоциацией.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>
+<strong>Работа 2:</strong> три аннотации с допущениями аналитика, связанные со схемой ассоциациями.</p>
+</div>
+</article>
+</div>
+</section>
+<section class="content-section" id="colors" data-section aria-labelledby="heading-colors">
+<div class="section-heading">
+<span class="section-number">07 / 07</span>
+<h2 id="heading-colors">Цвета на схемах</h2>
+<p>Цвет помогает отличить элементы потока от контейнеров, но не заменяет фигуры, маркеры и подписи.</p>
+</div>
+<div class="cards">
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Белый фон — элементы потока">
+<svg class="bpmn " viewBox="0 0 160 120" role="img" aria-labelledby="svg-title-35" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-35">Элемент потока</title>
+<rect class="shape" x="20" y="20" width="120" height="80" rx="9"/>
+<use href="#marker-user" x="68" y="27" width="24" height="24"/>
+<text x="80" y="72" text-anchor="middle" font-size="9">Элемент потока</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Белый фон — элементы потока</h3>
+<p class="definition">Задачи, события и шлюзы остаются белыми: именно по этим элементам и соединяющим их потокам движется токен.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Белая заливка и тёмно-серая обводка #2f3237; тип определяется фигурой и маркером, а не оттенком.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>Во всех четырёх работах задачи, события и шлюзы показаны белыми элементами с тёмным контуром.</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Светло-серый — пулы и дорожки">
+<svg class="bpmn wide-figure" viewBox="0 0 320 175" role="img" aria-labelledby="svg-title-36" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-36">Развёрнутый пул с дорожками</title>
+<rect class="container" x="10" y="10" width="300" height="150"/>
+<path class="line" d="M45 10v150M45 85h265"/>
+<text x="28" y="85" text-anchor="middle" font-size="10" transform="rotate(-90 28 85)">Пул: депо</text>
+<text x="58" y="50" font-size="10">Дорожка: мастер участка</text>
+<text x="58" y="125" font-size="10">Дорожка: бригада</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Светло-серый — пулы и дорожки</h3>
+<p class="definition">Контейнеры участников и ролей выделяются светло-серой заливкой, отделяя их от белых элементов потока.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Серый фон большого прямоугольника или полосы дорожки; внутри могут находиться белые фигуры.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>В Работах 1–4 светло-серые контейнеры используются для пулов и дорожек, включая внешних участников и роли внутри процессов.</p>
+</div>
+</article>
+<article class="card" data-card>
+<div class="diagram" data-tooltip="Специальной смысловой раскраски нет">
+<svg class="bpmn " viewBox="0 0 120 120" role="img" aria-labelledby="svg-title-37" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title-37">Логика в маркере</title>
+<polygon class="shape" points="60,10 100,50 60,90 20,50"/>
+<path class="line" d="M48 38 72 62M72 38 48 62"/>
+<text x="60" y="111" text-anchor="middle" font-size="10">Логика в маркере</text>
+</svg>
+</div>
+<div class="card-body">
+<h3>Специальной смысловой раскраски нет</h3>
+<p class="definition">Цвет не кодирует важность, результат или тип решения. Вся логика читается по форме элемента, рамке, маркеру и подписям.</p>
+<div class="recognize">
+<h4>Как распознать</h4>
+<p>Одинаковые по смыслу элементы имеют одинаковую нейтральную окраску; условия остаются текстом у веток.</p>
+</div>
+</div>
+<div class="work">
+<h4>Где в моих работах</h4>
+<p>Во всех четырёх работах логика передана нотацией: например, X на шлюзе и подписи «да / нет», а не цветом веток.</p>
+</div>
+</article>
+</div>
+</section>
+    <div class="empty-state" id="empty-state" hidden>
+<h2>Совпадений нет</h2>
+<p>Попробуйте другое название элемента, работы или фрагмент подписи.</p>
+<button class="empty-reset" id="empty-reset" type="button">Сбросить поиск</button>
+</div>
+  </main>
+  <footer class="footer">
+<p>BPMN 2.0 · только элементы из четырёх учебных работ</p>
+<a class="back-top" href="#top">Наверх ↑</a>
+</footer>
+</div>
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+
+  const input=document.getElementById('search');
+
+  const form=document.getElementById('search-form');
+
+  const clear=document.getElementById('clear-search');
+
+  const count=document.getElementById('result-count');
+
+  const empty=document.getElementById('empty-state');
+
+  const emptyReset=document.getElementById('empty-reset');
+
+  const cards=Array.from(document.querySelectorAll('[data-card]'));
+
+  const sections=Array.from(document.querySelectorAll('[data-section]'));
+
+  const normalize=value=>value.toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/\s+/g,' ').trim();
+
+  cards.forEach(card=>{card.dataset.search=normalize(card.querySelector('h3').textContent+' '+card.querySelector('.work').textContent);
+});
+
+  function applyFilter(){
+    const query=normalize(input.value);
+
+    let visible=0;
+
+    cards.forEach(card=>{const match=!query||card.dataset.search.includes(query);
+card.hidden=!match;
+if(match)visible++;
+});
+
+    sections.forEach(section=>{section.hidden=!section.querySelector('[data-card]:not([hidden])');
+});
+
+    count.textContent='Показано '+visible+' из '+cards.length;
+
+    clear.hidden=!query;
+
+    empty.hidden=visible!==0;
+
+  }
+  form.hidden=false;
+
+  input.addEventListener('input',applyFilter);
+
+  function resetSearch(){input.value='';
+applyFilter();
+input.focus();
+}
+  clear.addEventListener('click',resetSearch);
+
+  emptyReset.addEventListener('click',resetSearch);
+
+  form.addEventListener('submit',event=>event.preventDefault());
+
+  const links=Array.from(document.querySelectorAll('[data-nav]'));
+
+  if('IntersectionObserver' in window){
+    const observer=new IntersectionObserver(entries=>{
+      const visibleSections=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top);
+
+      if(!visibleSections.length)return;
+
+      const id=visibleSections[0].target.id;
+
+      links.forEach(link=>{if(link.dataset.nav===id)link.setAttribute('aria-current','location');
+else link.removeAttribute('aria-current');
+});
+
+    },{rootMargin:'-25% 0px -65% 0px',threshold:0});
+
+    sections.forEach(section=>observer.observe(section));
+
+  }
+})();
+
+</script>
+</body>
+</html>
